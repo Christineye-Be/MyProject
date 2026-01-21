@@ -1,0 +1,25 @@
+.panel-card {
+  border: 1px solid var(--lwc-colorBorder);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  background: var(--lwc-colorBackgroundAlt);
+}
+
+.panel-title {
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--lwc-colorTextLabel);
+  margin-bottom: 0.5rem;
+}
+
+.status-banner {
+  border-left: 4px solid var(--lwc-colorBorderBrand);
+  background: var(--lwc-colorBackgroundAlt);
+  padding: 0.5rem 0.75rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.status-banner.neutral {
+  border-left-color: var(--lwc-colorBorder);
+}
