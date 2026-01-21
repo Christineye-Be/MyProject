@@ -1,0 +1,546 @@
+<template>
+  <lightning-card
+    title="Tableau de bord - suivi des logements"
+    icon-name="utility:chart"
+  >
+    <div class="slds-p-around_medium">
+      <div class="slds-grid slds-wrap slds-gutters">
+        <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-12">
+          <lightning-card title="Logements geres">
+            <div class="slds-p-around_small">
+              <template for:each={housingRows} for:item="housing">
+                <button
+                  key={housing.id}
+                  class={housing.rowClass}
+                  data-id={housing.id}
+                  onclick={handleSelect}
+                >
+                  <div class="slds-grid slds-grid_align-spread slds-has-flexi-truncate">
+                    <span class="slds-text-heading_small slds-truncate">
+                      {housing.name}
+                    </span>
+                    <lightning-badge label={housing.status}></lightning-badge>
+                  </div>
+                  <div class="slds-text-body_small slds-truncate">
+                    {housing.address}
+                  </div>
+                  <div class="slds-text-body_small slds-text-color_weak">
+                    Zone: {housing.zone} | Demandes: {housing.pendingCount}
+                  </div>
+                </button>
+              </template>
+            </div>
+          </lightning-card>
+          <lightning-card title="Resume des demandes" class="slds-m-top_small">
+            <div class="slds-p-around_small">
+              <div class="metric-row">
+                <span>Logements geres</span>
+                <span class="metric-value">{totals.logements}</span>
+              </div>
+              <div class="metric-row">
+                <span>Caracteristiques</span>
+                <span class="metric-value">{totals.caracteristiques}</span>
+              </div>
+              <div class="metric-row">
+                <span>Attribution</span>
+                <span class="metric-value">{totals.attribution}</span>
+              </div>
+              <div class="metric-row">
+                <span>Occupation</span>
+                <span class="metric-value">{totals.occupation}</span>
+              </div>
+            </div>
+          </lightning-card>
+        </div>
+
+        <div class="slds-col slds-size_1-of-1 slds-large-size_8-of-12">
+          <lightning-card title="Detail du logement selectionne">
+            <div class="slds-p-around_medium">
+              <div class="slds-grid slds-wrap slds-grid_vertical-align-center">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-3">
+                  <div class="slds-text-heading_medium">{selectedHousing.name}</div>
+                  <div class="slds-text-body_small">{selectedHousing.address}</div>
+                  <div class="slds-text-body_small slds-text-color_weak">
+                    Zone: {selectedHousing.zone}
+                  </div>
+                </div>
+                <div
+                  class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-text-align_right"
+                >
+                  <lightning-badge label={selectedHousing.status}></lightning-badge>
+                  <template if:true={selectedHousing.pendingCaracteristiques}>
+                    <lightning-badge label="Demande caracteristiques"></lightning-badge>
+                  </template>
+                  <template if:true={selectedHousing.pendingAttribution}>
+                    <lightning-badge label="Proposition attribution"></lightning-badge>
+                  </template>
+                  <template if:true={selectedHousing.pendingOccupation}>
+                    <lightning-badge label="Proposition occupation"></lightning-badge>
+                  </template>
+                </div>
+              </div>
+
+              <div class="slds-m-top_medium">
+                <lightning-accordion
+                  allow-multiple-sections-open
+                  active-section-name="caracteristiques"
+                >
+                  <lightning-accordion-section
+                    name="caracteristiques"
+                    label="1. Caracteristiques du logement"
+                  >
+                    <div class="slds-grid slds-wrap slds-gutters">
+                      <div
+                        class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3"
+                      >
+                        <div class="section-panel">
+                          <div class="section-title">Fiche active</div>
+                          <dl class="slds-list_horizontal slds-wrap">
+                            <dt class="slds-item_label slds-truncate" title="Superficie">
+                              Superficie
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.caracteristiques.superficie} m2
+                            </dd>
+                            <dt
+                              class="slds-item_label slds-truncate"
+                              title="Nombre de pieces"
+                            >
+                              Nombre de pieces
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.caracteristiques.pieces}
+                            </dd>
+                            <dt class="slds-item_label slds-truncate" title="Desaffectation">
+                              Desaffectation
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.caracteristiques.desaffectation}
+                            </dd>
+                          </dl>
+                        </div>
+                      </div>
+                      <div
+                        class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3"
+                      >
+                        <div class="section-panel">
+                          <div class="section-title">Demande en cours</div>
+                          <template if:true={selectedHousing.pendingCaracteristiques}>
+                            <dl class="slds-list_horizontal slds-wrap">
+                              <dt class="slds-item_label slds-truncate" title="Superficie">
+                                Superficie
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingCaracteristiques.superficie} m2
+                              </dd>
+                              <dt
+                                class="slds-item_label slds-truncate"
+                                title="Nombre de pieces"
+                              >
+                                Nombre de pieces
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingCaracteristiques.pieces}
+                              </dd>
+                              <dt
+                                class="slds-item_label slds-truncate"
+                                title="Desaffectation"
+                              >
+                                Desaffectation
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingCaracteristiques.desaffectation}
+                              </dd>
+                              <dt class="slds-item_label slds-truncate" title="Statut">
+                                Statut
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingCaracteristiques.statut}
+                              </dd>
+                            </dl>
+                          </template>
+                          <template if:false={selectedHousing.pendingCaracteristiques}>
+                            <p class="slds-text-body_small slds-text-color_weak">
+                              Aucune demande en cours.
+                            </p>
+                          </template>
+                        </div>
+                      </div>
+                      <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                        <div class="section-panel">
+                          <div class="section-title">Nouvelle demande</div>
+                          <lightning-input
+                            type="number"
+                            label="Superficie (m2)"
+                            placeholder="Ex: 75"
+                          ></lightning-input>
+                          <lightning-input
+                            type="number"
+                            label="Nombre de pieces"
+                            placeholder="Ex: 3"
+                          ></lightning-input>
+                          <lightning-combobox
+                            label="Desaffectation"
+                            options={desaffectationOptions}
+                            placeholder="Choisir"
+                          ></lightning-combobox>
+                          <lightning-textarea
+                            label="Commentaire (optionnel)"
+                            placeholder="Motif de la demande"
+                          ></lightning-textarea>
+                          <lightning-button
+                            variant="brand"
+                            label="Soumettre la demande"
+                            class="slds-m-top_small"
+                          ></lightning-button>
+                        </div>
+                      </div>
+                    </div>
+                  </lightning-accordion-section>
+
+                  <lightning-accordion-section
+                    name="attribution"
+                    label="2. Attribution du logement"
+                  >
+                    <div class="slds-grid slds-wrap slds-gutters">
+                      <div
+                        class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3"
+                      >
+                        <div class="section-panel">
+                          <div class="section-title">Fiche active</div>
+                          <dl class="slds-list_horizontal slds-wrap">
+                            <dt
+                              class="slds-item_label slds-truncate"
+                              title="Type de concession"
+                            >
+                              Type de concession
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.attribution.typeConcession}
+                            </dd>
+                            <dt
+                              class="slds-item_label slds-truncate"
+                              title="Fonction de l'attributaire"
+                            >
+                              Fonction de l'attributaire
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.attribution.fonctionAttributaire}
+                            </dd>
+                            <dt
+                              class="slds-item_label slds-truncate"
+                              title="Date de debut"
+                            >
+                              Date de debut
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.attribution.dateDebut}
+                            </dd>
+                            <dt class="slds-item_label slds-truncate" title="Employeur">
+                              Employeur
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.attribution.employeur}
+                            </dd>
+                            <dt class="slds-item_label slds-truncate" title="Astreintes">
+                              Astreintes
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.attribution.astreintes}
+                            </dd>
+                            <dt class="slds-item_label slds-truncate" title="Reference CA">
+                              Reference CA
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.attribution.refCA}
+                            </dd>
+                            <dt
+                              class="slds-item_label slds-truncate"
+                              title="Date deliberation CA"
+                            >
+                              Date deliberation CA
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.attribution.dateCA}
+                            </dd>
+                          </dl>
+                        </div>
+                      </div>
+                      <div
+                        class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3"
+                      >
+                        <div class="section-panel">
+                          <div class="section-title">Proposition en cours</div>
+                          <template if:true={selectedHousing.pendingAttribution}>
+                            <dl class="slds-list_horizontal slds-wrap">
+                              <dt
+                                class="slds-item_label slds-truncate"
+                                title="Type de concession"
+                              >
+                                Type de concession
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingAttribution.typeConcession}
+                              </dd>
+                              <dt
+                                class="slds-item_label slds-truncate"
+                                title="Fonction de l'attributaire"
+                              >
+                                Fonction de l'attributaire
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingAttribution.fonctionAttributaire}
+                              </dd>
+                              <dt
+                                class="slds-item_label slds-truncate"
+                                title="Date de debut"
+                              >
+                                Date de debut
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingAttribution.dateDebut}
+                              </dd>
+                              <dt class="slds-item_label slds-truncate" title="Employeur">
+                                Employeur
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingAttribution.employeur}
+                              </dd>
+                              <dt class="slds-item_label slds-truncate" title="Astreintes">
+                                Astreintes
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingAttribution.astreintes}
+                              </dd>
+                              <dt class="slds-item_label slds-truncate" title="Reference CA">
+                                Reference CA
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingAttribution.refCA}
+                              </dd>
+                              <dt
+                                class="slds-item_label slds-truncate"
+                                title="Date deliberation CA"
+                              >
+                                Date deliberation CA
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingAttribution.dateCA}
+                              </dd>
+                              <dt class="slds-item_label slds-truncate" title="Statut">
+                                Statut
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingAttribution.statut}
+                              </dd>
+                            </dl>
+                          </template>
+                          <template if:false={selectedHousing.pendingAttribution}>
+                            <p class="slds-text-body_small slds-text-color_weak">
+                              Aucune proposition en cours.
+                            </p>
+                          </template>
+                        </div>
+                      </div>
+                      <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                        <div class="section-panel">
+                          <div class="section-title">Nouvelle proposition</div>
+                          <lightning-combobox
+                            label="Type de concession"
+                            options={typeConcessionOptions}
+                            placeholder="Choisir"
+                          ></lightning-combobox>
+                          <lightning-input
+                            type="text"
+                            label="Fonction de l'attributaire"
+                            placeholder="Ex: Responsable equipe"
+                          ></lightning-input>
+                          <lightning-input type="date" label="Date de debut"></lightning-input>
+                          <lightning-input
+                            type="text"
+                            label="Employeur"
+                            placeholder="Ex: Ville de Lyon"
+                          ></lightning-input>
+                          <lightning-combobox
+                            label="Astreintes"
+                            options={astreintesOptions}
+                            placeholder="Choisir"
+                          ></lightning-combobox>
+                          <lightning-input
+                            type="text"
+                            label="Reference deliberation CA"
+                            placeholder="Ex: CA-2026-01-15"
+                          ></lightning-input>
+                          <lightning-input
+                            type="date"
+                            label="Date deliberation CA"
+                          ></lightning-input>
+                          <lightning-textarea
+                            label="Commentaire (optionnel)"
+                            placeholder="Motif de la proposition"
+                          ></lightning-textarea>
+                          <lightning-button
+                            variant="brand"
+                            label="Soumettre la proposition"
+                            class="slds-m-top_small"
+                          ></lightning-button>
+                        </div>
+                      </div>
+                    </div>
+                  </lightning-accordion-section>
+
+                  <lightning-accordion-section
+                    name="occupation"
+                    label="3. Occupation du logement"
+                  >
+                    <div class="slds-grid slds-wrap slds-gutters">
+                      <div
+                        class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3"
+                      >
+                        <div class="section-panel">
+                          <div class="section-title">Fiche active</div>
+                          <dl class="slds-list_horizontal slds-wrap">
+                            <dt
+                              class="slds-item_label slds-truncate"
+                              title="Date de debut"
+                            >
+                              Date de debut
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.occupation.dateDebut}
+                            </dd>
+                            <dt class="slds-item_label slds-truncate" title="Date de fin">
+                              Date de fin
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.occupation.dateFin}
+                            </dd>
+                            <dt
+                              class="slds-item_label slds-truncate"
+                              title="Fonction de l'occupant"
+                            >
+                              Fonction de l'occupant
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.occupation.fonctionOccupant}
+                            </dd>
+                            <dt class="slds-item_label slds-truncate" title="Nom et prenom">
+                              Nom et prenom
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.occupation.nomPrenom}
+                            </dd>
+                            <dt
+                              class="slds-item_label slds-truncate"
+                              title="Date de naissance"
+                            >
+                              Date de naissance
+                            </dt>
+                            <dd class="slds-item_detail slds-truncate">
+                              {selectedHousing.occupation.dateNaissance}
+                            </dd>
+                          </dl>
+                        </div>
+                      </div>
+                      <div
+                        class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3"
+                      >
+                        <div class="section-panel">
+                          <div class="section-title">Proposition en cours</div>
+                          <template if:true={selectedHousing.pendingOccupation}>
+                            <dl class="slds-list_horizontal slds-wrap">
+                              <dt
+                                class="slds-item_label slds-truncate"
+                                title="Date de debut"
+                              >
+                                Date de debut
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingOccupation.dateDebut}
+                              </dd>
+                              <dt class="slds-item_label slds-truncate" title="Date de fin">
+                                Date de fin
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingOccupation.dateFin}
+                              </dd>
+                              <dt
+                                class="slds-item_label slds-truncate"
+                                title="Fonction de l'occupant"
+                              >
+                                Fonction de l'occupant
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingOccupation.fonctionOccupant}
+                              </dd>
+                              <dt class="slds-item_label slds-truncate" title="Nom et prenom">
+                                Nom et prenom
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingOccupation.nomPrenom}
+                              </dd>
+                              <dt
+                                class="slds-item_label slds-truncate"
+                                title="Date de naissance"
+                              >
+                                Date de naissance
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingOccupation.dateNaissance}
+                              </dd>
+                              <dt class="slds-item_label slds-truncate" title="Statut">
+                                Statut
+                              </dt>
+                              <dd class="slds-item_detail slds-truncate">
+                                {selectedHousing.pendingOccupation.statut}
+                              </dd>
+                            </dl>
+                          </template>
+                          <template if:false={selectedHousing.pendingOccupation}>
+                            <p class="slds-text-body_small slds-text-color_weak">
+                              Aucune proposition en cours.
+                            </p>
+                          </template>
+                        </div>
+                      </div>
+                      <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-3">
+                        <div class="section-panel">
+                          <div class="section-title">Nouvelle proposition</div>
+                          <lightning-input type="date" label="Date de debut"></lightning-input>
+                          <lightning-input type="date" label="Date de fin"></lightning-input>
+                          <lightning-input
+                            type="text"
+                            label="Fonction de l'occupant"
+                            placeholder="Ex: Chef de service"
+                          ></lightning-input>
+                          <lightning-input
+                            type="text"
+                            label="Nom et prenom de l'occupant"
+                            placeholder="Ex: Nina Lopez"
+                          ></lightning-input>
+                          <lightning-input
+                            type="date"
+                            label="Date de naissance de l'occupant"
+                          ></lightning-input>
+                          <lightning-textarea
+                            label="Commentaire (optionnel)"
+                            placeholder="Motif de la proposition"
+                          ></lightning-textarea>
+                          <lightning-button
+                            variant="brand"
+                            label="Soumettre la proposition"
+                            class="slds-m-top_small"
+                          ></lightning-button>
+                        </div>
+                      </div>
+                    </div>
+                  </lightning-accordion-section>
+                </lightning-accordion>
+              </div>
+            </div>
+          </lightning-card>
+        </div>
+      </div>
+    </div>
+  </lightning-card>
+</template>

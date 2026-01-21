@@ -16,3 +16,31 @@ The `sfdx-project.json` file contains useful configuration information for your 
 - [Salesforce CLI Setup Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_setup.meta/sfdx_setup/sfdx_setup_intro.htm)
 - [Salesforce DX Developer Guide](https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_intro.htm)
 - [Salesforce CLI Command Reference](https://developer.salesforce.com/docs/atlas.en-us.sfdx_cli_reference.meta/sfdx_cli_reference/cli_reference.htm)
+
+## UX mockups - Enquete logement
+
+Ces maquettes LWC proposent deux experiences :
+
+- **Tableau de bord** : vue globale des logements, acces rapide aux fiches
+  actives et aux demandes/propositions en cours.
+- **Formulaire guide** : parcours centre sur la saisie, avec une selection de
+  logement puis un formulaire par dimension.
+
+### Composants disponibles
+
+- `c: housingSurveyApp` : conteneur avec les deux experiences.
+- `c: housingSurveyDashboard` : experience tableau de bord.
+- `c: housingSurveyForm` : experience formulaire guide.
+
+### Utilisation
+
+1. Deployer les composants LWC.
+2. Ajouter `housingSurveyApp` (ou un des deux autres) a une Lightning App Page.
+3. Les donnees sont **mockees** avec 4 logements d'exemple.
+
+### Conseils UX
+
+- **Tableau de bord** recommande si le gestionnaire doit comparer rapidement
+  les logements et identifier les demandes en attente.
+- **Formulaire guide** recommande si la priorite est la saisie pas a pas et la
+  reduction des erreurs.

@@ -1,0 +1,22 @@
+<template>
+  <lightning-card title="Enquete logement - maquettes LWC" icon-name="utility:form">
+    <div class="slds-p-around_medium">
+      <p class="slds-text-body_small">
+        Prototype d'ecran Salesforce pour l'enquete annuelle des logements
+        geres. Choisissez une experience pour comparer les deux parcours.
+      </p>
+      <lightning-tabset variant="scoped" class="slds-m-top_small">
+        <lightning-tab label="Tableau de bord">
+          <div class="slds-m-top_medium">
+            <c-housing-survey-dashboard></c-housing-survey-dashboard>
+          </div>
+        </lightning-tab>
+        <lightning-tab label="Formulaire guide">
+          <div class="slds-m-top_medium">
+            <c-housing-survey-form></c-housing-survey-form>
+          </div>
+        </lightning-tab>
+      </lightning-tabset>
+    </div>
+  </lightning-card>
+</template>
